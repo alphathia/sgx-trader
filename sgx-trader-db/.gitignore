@@ -1,0 +1,33 @@
+# sgx-trader-db .gitignore
+# --- Secrets & environment ---
+.env
+.env.*            # but keep .env.example at repo root (outside this folder)
+
+# --- Database dumps & scratch files ---
+*.dump
+*.bak
+*.sql.tmp
+
+# --- Local data if you ever bind-mount (compose uses named volume by default) ---
+pgdata/
+data/
+tmp/
+
+# --- Logs ---
+*.log
+logs/
+
+# --- OS/editor noise ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# --- Docker artifacts ---
+# (Named volumes don't live here, but keep this wildcard safe)
+**/.containers-*
+**/.docker-*
+
+# --- Explicitly keep SQL DDL & seeds ---
+!sql/
+!sql/*.sql
