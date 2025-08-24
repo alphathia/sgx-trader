@@ -335,6 +335,11 @@ CREATE TABLE IF NOT EXISTS kpi_goals (
   owner_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   portfolio_id UUID REFERENCES portfolios(id) ON DELETE CASCADE,
   goals_json  JSONB NOT NULL,        -- {"Sharpe":{">=":1.2}, "MaxDD":{"<=":0.2}}
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (owner_id, COALESCE(portfolio_id, '00000000-0000-0000-0000-000000000000'::UUID))
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Unique constraint that uses COALESCE must be an index (expressions aren't allowed
+-- in a table-level UNIQUE constraint). Create a unique index on the owner_id and
+-- the coalesced portfolio_id value to enforce the intended uniqueness.
+CREATE UNIQUE INDEX IF NOT EXISTS kpi_goals_owner_portfolio_unique_idx
+  ON kpi_goals (owner_id, (COALESCE(portfolio_id, '00000000-0000-0000-0000-000000000000'::UUID)));
